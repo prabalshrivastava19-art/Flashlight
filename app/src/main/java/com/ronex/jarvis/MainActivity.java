@@ -54,7 +54,6 @@ public class MainActivity extends Activity {
     }
 
     private void toggleSystem() {
-
         if (systemOn) {
             stopService(new Intent(this, VoiceService.class));
             systemOn = false;
@@ -62,13 +61,20 @@ public class MainActivity extends Activity {
             return;
         }
 
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
 
-            requestPermissions(
-                new String[]{Manifest.permission.RECORD_AUDIO}, 101
-            );
-            return;
+                requestPermissions(
+                    new String[]{
+                        Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.CAMERA
+                    }, 101
+                );
+                return;
+            }
         }
 
         startVoiceService();
@@ -106,14 +112,11 @@ public class MainActivity extends Activity {
         );
 
         if (requestCode == 101 &&
-            results.length > 0 &&
-            results[0] == PackageManager.PERMISSION_GRANTED) {
+            results.length >= 2 &&
+            results[0] == PackageManager.PERMISSION_GRANTED &&
+            results[1] == PackageManager.PERMISSION_GRANTED) {
+
             startVoiceService();
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
     }
 }
